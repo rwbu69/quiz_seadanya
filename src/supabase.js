@@ -47,19 +47,30 @@ export async function submitScore(name, layerReached, score) {
   }
 }
 
-export async function getTopScores(limit = 10) {
+export async function getTopScores(page = 1, pageSize = 5) {
   try {
+    const from = (page - 1) * pageSize;
+    const to = from + pageSize - 1;
+
+    // Get paginated data
     const { data, error } = await supabase
       .from('leaderboard')
       .select('name, layer_reached, score, created_at')
       .order('score', { ascending: false })
       .order('layer_reached', { ascending: false })
-      .limit(limit)
+      .range(from, to);
+
+    // Get total count for UI to know when to disable "Next"
+    const { count, error: countError } = await supabase
+      .from('leaderboard')
+      .select('*', { count: 'exact', head: true });
 
     if (error) throw error
-    return { success: true, data }
+    if (countError) throw countError
+
+    return { success: true, data, totalCount: count || 0 }
   } catch (err) {
     console.error('Error fetching scores:', err)
-    return { success: false, data: [] }
+    return { success: false, data: [], totalCount: 0 }
   }
 }

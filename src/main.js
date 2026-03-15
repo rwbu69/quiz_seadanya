@@ -47,8 +47,16 @@ const feedbackMsg = document.getElementById('feedback-msg');
 const gameOverDesc = document.getElementById('game-over-desc');
 const submitDesc = document.getElementById('submit-desc');
 const lbList = document.getElementById('lb-list');
+const btnLbPrev = document.getElementById('btn-lb-prev');
+const btnLbNext = document.getElementById('btn-lb-next');
+const lbPageInfo = document.getElementById('lb-page-info');
+
 const playerNameInput = document.getElementById('player-name');
 const submitFeedbackBox = document.getElementById('submit-feedback');
+
+// Global App State
+let currentLbPage = 1;
+const lbPageSize = 5;
 
 // App initialization
 function init() {
@@ -95,6 +103,7 @@ async function navigate(targetScreen) {
   }
   else if (targetScreen === screens.LEADERBOARD) {
     lbList.innerHTML = `<p class="text-center">Memuat skor tertinggi...</p>`;
+    currentLbPage = 1; // Reset to page 1 on open
     safeAnime({ targets: targetScreen, opacity: [0, 1], duration: 800 });
     await loadLeaderboard();
   }
@@ -129,19 +138,34 @@ function updateLivesUI(livesLeft) {
 }
 
 async function loadLeaderboard() {
-  const scoresRes = await getTopScores(10);
+  lbList.innerHTML = `<p class="text-center">Memuat skor tertinggi...</p>`;
+  btnLbPrev.disabled = true;
+  btnLbNext.disabled = true;
+
+  const scoresRes = await getTopScores(currentLbPage, lbPageSize);
   if (scoresRes && scoresRes.data && scoresRes.data.length > 0) {
+    const startRank = (currentLbPage - 1) * lbPageSize + 1;
     lbList.innerHTML = scoresRes.data.map((s, i) => `
       <div class="lb-item flex-row items-center justify-between">
         <div class="lb-rank-name">
-          <span class="lb-rank">#${i + 1}</span>
+          <span class="lb-rank">#${startRank + i}</span>
           <span class="lb-name">${s.name}</span>
         </div>
         <div class="lb-layer">Layer ${s.layer_reached}</div>
       </div>
     `).join('');
+    
+    // Update pagination UI
+    lbPageInfo.textContent = `Page ${currentLbPage}`;
+    btnLbPrev.disabled = currentLbPage <= 1;
+    
+    // Check if we have more pages (totalCount > current page max items)
+    const maxItemsShown = currentLbPage * lbPageSize;
+    btnLbNext.disabled = maxItemsShown >= scoresRes.totalCount;
+
   } else {
-    lbList.innerHTML = `<p class="text-center">Belum ada statistik. Silakan ubah konfigurasi Supabase Anda di .env jika error.</p>`;
+    lbList.innerHTML = `<p class="text-center">Belum ada statistik. Silakan lengkapi konfigurasi Supabase Anda di .env jika error.</p>`;
+    lbPageInfo.textContent = `Page 1`;
   }
 }
 
@@ -167,6 +191,18 @@ function bindAllEvents() {
   // Leaderboard & Submit Modals
   document.getElementById('btn-lb-menu').addEventListener('click', () => navigate(screens.MENU));
   document.getElementById('btn-submit-menu').addEventListener('click', () => navigate(screens.MENU));
+  
+  btnLbPrev.addEventListener('click', async () => {
+    if (currentLbPage > 1) {
+      currentLbPage--;
+      await loadLeaderboard();
+    }
+  });
+
+  btnLbNext.addEventListener('click', async () => {
+    currentLbPage++;
+    await loadLeaderboard();
+  });
 
   document.getElementById('btn-save-score').addEventListener('click', async () => {
     const name = playerNameInput.value.trim();

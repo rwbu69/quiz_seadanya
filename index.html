@@ -27,7 +27,7 @@
       <div id="screen-menu" class="glass-panel flex-column items-center justify-center text-center gap-2 screen" style="height: 100%;">
         <div class="hero-text">
           <h1>Quiz Seadanya</h1>
-          <p>Lets go and guess some stuffs</p>
+          <p>Tebak tebakan kita ges</p>
         </div>
         <div class="flex-row gap-1 buttons-container mt-2">
           <button id="btn-play" class="btn">Play Game</button>
@@ -89,8 +89,15 @@
           <!-- Populated by JS -->
           <p class="text-center">Memuat...</p>
         </div>
+        
+        <div class="flex-row justify-between items-center mt-1" style="width: 100%; max-width: 400px; margin: 1rem auto 0 auto;">
+          <button id="btn-lb-prev" class="btn btn-outline btn-small" disabled>&laquo; Prev</button>
+          <span id="lb-page-info" style="font-size: 0.9rem;">Page 1</span>
+          <button id="btn-lb-next" class="btn btn-outline btn-small">Next &raquo;</button>
+        </div>
+
         <div class="mt-2 text-center">
-          <button id="btn-lb-menu" class="btn btn-outline">Kembali</button>
+          <button id="btn-lb-menu" class="btn">Kembali ke Menu</button>
         </div>
       </div>
 
